@@ -2,8 +2,8 @@
 
 // Every action returns the fresh data for the date, so the screen updates
 // without reloading the page.
-import { addPerson, getDay, orderFor, removeOrderFor, removePerson, type Day } from "@/lib/data";
-import { isValidDate, todayISO } from "@/lib/time";
+import { addPerson, getDay, monthCounts, orderFor, removeOrderFor, removePerson, type Day } from "@/lib/data";
+import { isValidDate, isValidMonth, todayISO } from "@/lib/time";
 
 export type Result = { day: Day; note?: string; err?: string };
 
@@ -16,6 +16,10 @@ const toName = (v: unknown, max = 60) => String(v ?? "").replace(/\s+/g, " ").tr
 
 export async function loadDay(date: string): Promise<Day> {
   return getDay(toDate(date));
+}
+
+export async function loadMonth(month: string): Promise<Record<string, number>> {
+  return monthCounts(isValidMonth(month) ? month : todayISO().slice(0, 7));
 }
 
 export async function order(date: string, personId: number): Promise<Result> {

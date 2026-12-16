@@ -113,6 +113,17 @@ export async function removePerson(id: number): Promise<void> {
   );
 }
 
+/** Lunches per date for one month (for the month calendar). */
+export async function monthCounts(month: string): Promise<Record<string, number>> {
+  const rows = await q(
+    `select ${d("order_date")} as day, count(*)::int as n from lunch_orders
+      where order_date >= $1::date and order_date < ($1::date + interval '1 month')
+      group by order_date`,
+    [`${month}-01`],
+  );
+  return Object.fromEntries(rows.map((r) => [r.day as string, r.n as number]));
+}
+
 /* ---------- history page ---------- */
 
 export async function monthSummary(month: string): Promise<{ order_date: string; count: number; names: string }[]> {

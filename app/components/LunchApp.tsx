@@ -4,8 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { guestOrder, loadDay, order, removeLunch, removeMember, type Result } from "@/app/actions";
 import type { Day, DayOrder } from "@/lib/data";
 import { addDays, isWeekend, longDate, prettyDate, relativeLabel, shortDate, todayISO, weekStart, weekdayShort } from "@/lib/time";
-import { CalendarIcon, CheckIcon, ChevronLeft, ChevronRight, PlusIcon, XIcon } from "./Icons";
+import { CalendarIcon, CheckIcon, ChevronDown, ChevronLeft, ChevronRight, PlusIcon, XIcon } from "./Icons";
 import { ActivityList } from "./LogTable";
+import MonthCalendar from "./MonthCalendar";
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const monthShort = (d: string) => MON[Number(d.slice(5, 7)) - 1];
+/** "December 2026", or "Dec 2026 to Jan 2027" when the week spans two months. */
+const weekMonthLabel = (a: string, b: string) => {
+  const [ya, ma] = [a.slice(0, 4), Number(a.slice(5, 7)) - 1];
+  const [yb, mb] = [b.slice(0, 4), Number(b.slice(5, 7)) - 1];
+  if (ya === yb && ma === mb) return `${FULL[ma]} ${ya}`;
+  return ya === yb ? `${MON[ma]} to ${MON[mb]} ${ya}` : `${MON[ma]} ${ya} to ${MON[mb]} ${yb}`;
+};
 
 type Toast = { text: string; err?: boolean; id: number };
 
@@ -19,6 +31,7 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
   const [loadingDate, setLoadingDate] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [confirm, setConfirm] = useState<{ text: string; yes: string; run: () => void } | null>(null);
+  const [calOpen, setCalOpen] = useState(false);
   const cache = useRef(new Map<string, Day>([[initial.date, initial]]));
   const dateRef = useRef(initial.date);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -157,13 +170,20 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
 
       {/* ---------- week strip ---------- */}
       <nav className="week" aria-label="Choose a day">
+        <div className="week-top">
+          <button type="button" className="month-btn" onClick={() => setCalOpen(true)} aria-haspopup="dialog">
+            <CalendarIcon size={17} />
+            <span className="month-btn-name">{weekMonthLabel(start, week[6])}</span>
+            <ChevronDown size={16} />
+          </button>
+          <span className="week-label">
+            {thisWeek ? "This week" : `${shortDate(start)} to ${shortDate(week[6])}`}
+          </span>
+        </div>
         <div className="week-bar">
           <button type="button" className="week-step" onClick={() => goTo(addDays(date, -7))} aria-label="Previous week">
             <ChevronLeft size={18} />
           </button>
-          <span className="week-label">
-            {thisWeek ? "This week" : "Week"} <span className="muted">· {shortDate(start)} to {shortDate(week[6])}</span>
-          </span>
           <button type="button" className="week-step" onClick={() => goTo(addDays(date, 7))} aria-label="Next week">
             <ChevronRight size={18} />
           </button>
@@ -177,6 +197,7 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
                 <button type="button" className={cls} onClick={() => goTo(d)} aria-current={d === date ? "date" : undefined} aria-label={`${weekdayShort(d)} ${shortDate(d)}, ${n} lunches`}>
                   <span className="day-name">{weekdayShort(d)}</span>
                   <span className="day-num">{Number(d.slice(8))}</span>
+                  {d.slice(8) === "01" && <span className="day-month">{monthShort(d)}</span>}
                   <span className={`day-count ${n ? "has" : ""}`}>{n || "·"}</span>
                 </button>
               </li>
@@ -202,23 +223,9 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
                     Today
                   </button>
                 )}
-                <label className="cal-btn" title="Pick a date">
+                <button type="button" className="cal-btn" onClick={() => setCalOpen(true)} aria-label="Open month calendar" title="Month calendar">
                   <CalendarIcon size={18} />
-                  <span className="sr-only">Pick a date</span>
-                  <input
-                    id="pick-date"
-                    type="date"
-                    value={date}
-                    onChange={(e) => goTo(e.target.value)}
-                    onClick={(e) => {
-                      try {
-                        e.currentTarget.showPicker?.();
-                      } catch {
-                        /* the browser opens it itself */
-                      }
-                    }}
-                  />
-                </label>
+                </button>
               </div>
             </div>
 
@@ -391,6 +398,19 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
             </div>
           </div>
         </div>
+      )}
+
+      {calOpen && (
+        <MonthCalendar
+          date={date}
+          today={today}
+          selectedCount={day.orders.length}
+          onClose={() => setCalOpen(false)}
+          onPick={(d) => {
+            setCalOpen(false);
+            goTo(d);
+          }}
+        />
       )}
 
       {toast && (

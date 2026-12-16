@@ -80,6 +80,22 @@ export function relativeLabel(date: string, today: string): string {
   return date < today ? "Past date" : "Upcoming";
 }
 
+/** "2026-12" plus n months. */
+export function shiftMonth(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+}
+
+/** Every date shown in a Monday-first month calendar, including the spill-over days. */
+export function monthGrid(month: string): string[] {
+  const first = weekStart(`${month}-01`);
+  const last = addDays(`${shiftMonth(month, 1)}-01`, -1);
+  const end = addDays(weekStart(last), 6);
+  const out: string[] = [];
+  for (let d = first; d <= end; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
 /** "December 2026" */
 export function prettyMonth(month: string): string {
   return fmt(`${month}-01`, { month: "long", year: "numeric" });
