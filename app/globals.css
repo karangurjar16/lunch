@@ -754,6 +754,12 @@ input[type="date"] { width: auto; }
 }
 @media (min-width: 720px) { .sheet-backdrop { align-items: center; } }
 
+/* On phones the "Change log" tab already picks this view, so keep it open there. */
+@media (max-width: 719px) {
+  .log-fold > summary { pointer-events: none; }
+  .log-fold > summary::after { display: none; }
+}
+
 /* ---------- small phones ---------- */
 @media (max-width: 359px) {
   .pick-grid { grid-template-columns: minmax(0, 1fr); }

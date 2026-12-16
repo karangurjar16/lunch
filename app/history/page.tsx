@@ -150,8 +150,13 @@ export default async function HistoryPage({ searchParams }: { searchParams: SP }
         </div>
 
         <section className={`panel view ${view === "log" ? "is-shown" : ""}`} id="log" aria-labelledby="log-title">
-          <div className="panel-head panel-head-wrap">
+          <details className="fold log-fold" open={view === "log"}>
+          <summary className="panel-head">
             <h2 id="log-title">Change log</h2>
+            <span className="count-pill num">{logs.length >= 300 ? "300+" : logs.length}</span>
+          </summary>
+          <div className="panel-head panel-head-wrap">
+            <span className="muted small">{logDate ? "Changes for the chosen date" : "Latest changes first"}</span>
             <form className="log-filter" action="/history" method="get">
               <input type="hidden" name="month" value={month} />
               <input type="hidden" name="view" value="log" />
@@ -171,6 +176,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: SP }
           </div>
           <LogTable logs={logs} empty={logDate ? "No changes on that date." : "No changes yet."} />
           {logs.length >= 300 && <p className="muted small">Showing the latest 300 changes. Pick a date to see older ones.</p>}
+          </details>
         </section>
       </main>
     </>
