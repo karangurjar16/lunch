@@ -41,14 +41,6 @@ export async function guestOrder(date: string, name: string, team: string): Prom
   return { day: await getDay(d) };
 }
 
-export async function addMember(date: string, name: string, team: string): Promise<Result> {
-  const d = toDate(date);
-  const n = toName(name);
-  if (n.length < 2) return { day: await getDay(d), err: "Type the person's name (at least 2 letters)." };
-  const p = await addPerson(n, toName(team, 40) || null);
-  return { day: await getDay(d), note: p.status === "exists" ? `${p.name} is already on the team list` : undefined };
-}
-
 export async function removeMember(date: string, personId: number): Promise<Result> {
   const d = toDate(date);
   const id = toId(personId);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { addMember, guestOrder, loadDay, order, removeLunch, removeMember, type Result } from "@/app/actions";
+import { guestOrder, loadDay, order, removeLunch, removeMember, type Result } from "@/app/actions";
 import type { Day, DayOrder } from "@/lib/data";
 import { addDays, isWeekend, longDate, prettyDate, relativeLabel, shortDate, todayISO, weekStart, weekdayShort } from "@/lib/time";
 import { CalendarIcon, CheckIcon, ChevronLeft, ChevronRight, PlusIcon, XIcon } from "./Icons";
@@ -130,19 +130,6 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
     );
   };
 
-  const addPerson = (form: HTMLFormElement) => {
-    const f = new FormData(form);
-    const name = String(f.get("name") ?? "").trim();
-    const team = String(f.get("team") ?? "").trim();
-    if (name.length < 2) return flash("Type the person's name (at least 2 letters).", true);
-    form.reset();
-    save(
-      (d) => (d.people.some((p) => p.name.toLowerCase() === name.toLowerCase()) ? d : { ...d, people: [...d.people, { id: -Date.now(), name, team: team || null }] }),
-      () => addMember(date, name, team),
-      `${name} added to the list`,
-    );
-  };
-
   /* ---------- derived ---------- */
   const orderedIds = new Set(day.orders.map((o) => o.person_id));
   const notOrdered = day.people.filter((p) => !orderedIds.has(p.id));
@@ -266,7 +253,7 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
 
             <details className="guest">
               <summary>
-                <PlusIcon size={16} /> Someone from another team, or a guest?
+                <PlusIcon size={16} /> Add a new person (other team or guest)
               </summary>
               <form
                 className="guest-form"
@@ -351,27 +338,7 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
                 <h2 id="team-title">Team list</h2>
                 <span className="count-pill num">{day.people.length}</span>
               </summary>
-              <p className="muted small">These names appear as order buttons. Anyone can add or remove them. Past lunches stay in the history.</p>
-
-              <form
-                className="add-person"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  addPerson(e.currentTarget);
-                }}
-              >
-                <label className="sr-only" htmlFor="add-name">
-                  Name
-                </label>
-                <input id="add-name" name="name" required minLength={2} maxLength={60} placeholder="Name" autoComplete="off" />
-                <label className="sr-only" htmlFor="add-team">
-                  Team
-                </label>
-                <input id="add-team" name="team" maxLength={40} placeholder="Team (optional)" autoComplete="off" />
-                <button type="submit" className="btn btn-secondary">
-                  Add
-                </button>
-              </form>
+              <p className="muted small">These names appear as order buttons. To add someone, use &quot;Add a new person&quot; on the order card. Removing a name keeps their past lunches in the history.</p>
 
               {day.people.length ? (
                 <ul className="team">
