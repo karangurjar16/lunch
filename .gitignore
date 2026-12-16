@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.data
+data-old-test
+env.*.bak
+.env
+.env*.local
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
