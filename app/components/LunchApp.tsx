@@ -335,7 +335,7 @@ export default function LunchApp({ initial, initialToday }: { initial: Day; init
         <aside className="col-side">
           {/* ---------- activity ---------- */}
           <section className="panel" aria-labelledby="act-title">
-            <details className="fold" open>
+            <details className="fold">
               <summary className="panel-head">
                 <h2 id="act-title">Changes for {dayWord}</h2>
                 <span className="count-pill num">{day.logs.length}</span>
